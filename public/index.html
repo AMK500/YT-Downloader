@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محمل يوتيوب المتقدم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff0055;
+            --primary-hover: #cc0044;
+            --bg-color: #0f0f13;
+            --surface: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(255, 0, 85, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 150, 255, 0.15), transparent 25%);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #fff, #a0a0a0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(0,0,0,0.2);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 0, 85, 0.2);
+        }
+
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .loading {
+            text-align: center;
+            display: none;
+            color: var(--text-muted);
+            margin: 20px 0;
+        }
+
+        .video-info {
+            display: none;
+            margin-top: 30px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .video-header {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .thumbnail {
+            width: 120px;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+
+        .title {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            font-weight: 700;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        select {
+            padding: 12px;
+            border-radius: 10px;
+            background: var(--surface);
+            color: white;
+            border: 1px solid var(--border);
+            outline: none;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        select option {
+            background: #1a1a24;
+            color: white;
+        }
+
+        .download-btn {
+            width: 100%;
+            margin-top: 10px;
+            background: linear-gradient(135deg, #0096ff, #0055ff);
+        }
+
+        .download-btn:hover {
+            background: linear-gradient(135deg, #0077cc, #0044cc);
+        }
+
+        .status {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .status.success { color: #00ff88; }
+        .status.error { color: #ff0055; }
+
+        @media (max-width: 480px) {
+            .input-group { flex-direction: column; }
+            .video-header { flex-direction: column; align-items: center; text-align: center; }
+            .thumbnail { width: 100%; max-width: 250px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>محمل يوتيوب المتقدم</h1>
+        <p class="subtitle">حمل مقاطع الفيديو والصوتيات بأعلى جودة مباشرة إلى جهازك</p>
+
+        <div class="input-group">
+            <input type="text" id="urlInput" placeholder="ضع رابط اليوتيوب هنا...">
+            <button id="fetchBtn" onclick="fetchFormats()">جلب الجودات</button>
+        </div>
+
+        <div class="loading" id="loading">جاري جلب المعلومات...</div>
+
+        <div class="video-info" id="videoInfo">
+            <div class="video-header">
+                <img id="thumbnail" class="thumbnail" src="" alt="Thumbnail">
+                <div class="title" id="videoTitle">عنوان الفيديو</div>
+            </div>
+
+            <div class="options">
+                <div class="option-group">
+                    <label>اختر النوع:</label>
+                    <select id="typeSelect" onchange="updateFormats()">
+                        <option value="video">فيديو (MP4)</option>
+                        <option value="audio">صوت (M4A/MP3)</option>
+                    </select>
+                </div>
+
+                <div class="option-group">
+                    <label>اختر الجودة:</label>
+                    <select id="formatSelect"></select>
+                </div>
+
+                <div class="option-group">
+                    <label>مسار التحميل:</label>
+                    <input type="text" id="pathInput" value="D:\هام" style="width: 100%; padding: 12px; border-radius: 10px; background: var(--surface); color: white; border: 1px solid var(--border); outline: none; font-size: 1rem;">
+                </div>
+
+                <button class="download-btn" id="downloadBtn" onclick="startDownload()">بدء التحميل الآن</button>
+                
+                <div class="progress-container" id="progressContainer" style="display: none; margin-top: 15px;">
+                    <div class="progress-bar" style="width: 100%; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; height: 10px;">
+                        <div id="progressBar" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.3s ease;"></div>
+                    </div>
+                    <div id="progressText" style="text-align: center; font-size: 0.9rem; margin-top: 5px; color: var(--text-muted);">0%</div>
+                </div>
+                <div class="status" id="statusMessage"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFormats = { videos: [], audios: [] };
+
+        function formatBytes(bytes) {
+            if (!bytes || isNaN(bytes)) return 'غير معروف';
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        async function fetchFormats() {
+            const url = document.getElementById('urlInput').value.trim();
+            if (!url) return alert('الرجاء إدخال رابط يوتيوب');
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('videoInfo').style.display = 'none';
+            document.getElementById('statusMessage').style.display = 'none';
+
+            try {
+                const res = await fetch(`/api/formats?url=${encodeURIComponent(url)}`);
+                const data = await res.json();
+
+                if (res.ok) {
+                    document.getElementById('videoTitle').textContent = data.title;
+                    document.getElementById('thumbnail').src = data.thumbnail;
+                    
+                    // Filter and sort videos (best resolution first)
+                    currentFormats.videos = data.videos
+                        .filter(v => v.resolution.includes('x'))
+                        .sort((a, b) => {
+                            let hA = parseInt(a.resolution.split('x')[1]) || 0;
+                            let hB = parseInt(b.resolution.split('x')[1]) || 0;
+                            return hB - hA;
+                        });
+
+                    // Deduplicate video resolutions (keep best bitrate/codec)
+                    let seenRes = new Set();
+                    currentFormats.videos = currentFormats.videos.filter(v => {
+                        let resKey = v.resolution;
+                        if(seenRes.has(resKey)) return false;
+                        seenRes.add(resKey);
+                        return true;
+                    });
+
+                    currentFormats.audios = data.audios.sort((a, b) => (b.abr || 0) - (a.abr || 0));
+
+                    updateFormats();
+
+                    document.getElementById('videoInfo').style.display = 'block';
+                } else {
+                    alert('خطأ: ' + (data.error || 'فشل في جلب البيانات'));
+                }
+            } catch (err) {
+                alert('حدث خطأ أثناء الاتصال بالخادم.');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function updateFormats() {
+            const type = document.getElementById('typeSelect').value;
+            const formatSelect = document.getElementById('formatSelect');
+            formatSelect.innerHTML = '';
+
+            const list = type === 'video' ? currentFormats.videos : currentFormats.audios;
+
+            list.forEach(f => {
+                const option = document.createElement('option');
+                option.value = f.format_id;
+                
+                if (type === 'video') {
+                    let text = `جودة ${f.resolution.split('x')[1]}p`;
+                    if (f.fps > 30) text += ` (${f.fps}fps)`;
+                    text += ` - ${formatBytes(f.filesize)}`;
+                    option.textContent = text;
+                } else {
+                    let text = `صوت ${f.abr ? Math.round(f.abr) + 'kbps' : ''}`;
+                    text += ` - ${formatBytes(f.filesize)}`;
+                    option.textContent = text;
+                }
+                
+                formatSelect.appendChild(option);
+            });
+        }
+
+        async function startDownload() {
+            const url = document.getElementById('urlInput').value.trim();
+            const format = document.getElementById('formatSelect').value;
+            const type = document.getElementById('typeSelect').value;
+            const downloadPath = document.getElementById('pathInput').value.trim();
+            const btn = document.getElementById('downloadBtn');
+            const status = document.getElementById('statusMessage');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+
+            if (!downloadPath) return alert('الرجاء إدخال مسار التحميل');
+
+            btn.disabled = true;
+            btn.textContent = 'جاري التحميل...';
+            btn.style.opacity = '0.7';
+            
+            status.style.display = 'block';
+            status.className = 'status';
+            status.textContent = 'جاري بدء التحميل...';
+
+            progressContainer.style.display = 'block';
+            progressBar.style.width = '0%';
+            progressText.textContent = '0%';
+
+            try {
+                const res = await fetch('/api/download', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, format, type, downloadPath })
+                });
+
+                if (!res.ok) {
+                    const errorData = await res.json().catch(() => ({}));
+                    throw new Error(errorData.error || 'فشل التحميل');
+                }
+
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder('utf-8');
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    
+                    const chunk = decoder.decode(value);
+                    const lines = chunk.split('\n').filter(l => l.trim() !== '');
+                    
+                    for (const line of lines) {
+                        try {
+                            const data = JSON.parse(line);
+                            if (data.type === 'progress') {
+                                progressBar.style.width = data.percent + '%';
+                                progressText.textContent = data.percent + '%';
+                                status.textContent = 'جاري التحميل...';
+                            } else if (data.type === 'success') {
+                                status.className = 'status success';
+                                status.textContent = `✅ تم التحميل بنجاح! الملف موجود في ${downloadPath}`;
+                            } else if (data.type === 'error') {
+                                status.className = 'status error';
+                                status.textContent = '❌ خطأ: ' + data.message;
+                            }
+                        } catch (e) {
+                            // Ignored parse error for partial chunks if any
+                        }
+                    }
+                }
+            } catch (err) {
+                status.className = 'status error';
+                status.textContent = '❌ ' + (err.message || 'حدث خطأ أثناء الاتصال بالخادم.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'بدء التحميل الآن';
+                btn.style.opacity = '1';
+            }
+        }
+    </script>
+</body>
+</html>
